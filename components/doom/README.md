@@ -9,7 +9,8 @@ This folder holds the DOOM engine used by the `x_475313_svcdoom_play.do` UI page
 | Game data (`src/fluent/doom/wad/freedoom1/`) | [Freedoom](https://freedoom.github.io) 0.13.0 Phase 1 IWAD | BSD-3-Clause (`FREEDOOM-COPYING.txt`) |
 
 Because the engine is GPL, `components/doom/` and the generated
-`src/client/doom/doom-engine.js` are distributed under GPL-2.0. The commercial
+`src/client/doom/doom-engine.js` are distributed under GPL-2.0-or-later, like the
+rest of the project (see the root `LICENSE`). The commercial
 `doom.wad` / `doom2.wad` files are copyrighted by id Software and must not be committed.
 
 ## Rebuild the engine
