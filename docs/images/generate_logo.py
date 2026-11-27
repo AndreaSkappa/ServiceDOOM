@@ -23,7 +23,10 @@ def now_o():
     nr = math.atan2(cy + a - ny, h); nl = math.atan2(cy + a - ny, -h)
     outer += arc(nx, ny, r, nr, nl - 2*math.pi if nl > nr else nl, 20)[1:-1]   # notch, over its top
     hole = [(3.2,3), (6.8,3)] + arc(5, 8.4, 1.8, 0, math.pi, 24)  # flat-topped counter, round bottom
-    return [outer, hole]
+    # stretch the round bottom so its lowest points sit at y=14, the tip of the other O
+    k = (14 - cy) / (max(y for _, y in outer) - cy)
+    stretch = lambda ring: [(x, cy + (y-cy)*k if y > cy else y) for x, y in ring]
+    return [stretch(outer), stretch(hole)]
 
 BIG = {  # 14 units tall, chevron bottoms
  'D': (10, [[(0,0),(7.5,0),(10,2.5),(10,11.5),(5,14),(0,11.5)],
