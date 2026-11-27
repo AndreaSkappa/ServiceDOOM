@@ -1,0 +1,6 @@
+{
+    "scope": "x_475313_svcdoom",
+    "scopeId": "0b6d4a6875fd4fb1a9e37aa12f163bc3",
+    "name": "ServiceDOOM",
+    "tsconfigPath": "./src/server/tsconfig.json"
+}

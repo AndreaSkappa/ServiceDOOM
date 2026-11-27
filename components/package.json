@@ -1,0 +1,10 @@
+{
+  "name": "servicedoom-components",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Next Experience UI components for the ServiceDOOM workspace (built with now-cli)",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@servicenow/cli": "^30.2.0"
+  }
+}
