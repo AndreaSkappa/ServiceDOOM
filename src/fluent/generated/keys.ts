@@ -240,6 +240,14 @@ declare global {
                         table: 'x_475313_svcdoom_wad_chunk'
                         id: '722694b5b3534bb28bb1c80cc48c5676'
                     }
+                    'x_475313_svcdoom/assets/servicedoom-banner-wide.svg': {
+                        table: 'db_image'
+                        id: 'dc47c03d45024d25814e1e98669369ed'
+                    }
+                    'x_475313_svcdoom/assets/servicedoom-icon.svg': {
+                        table: 'db_image'
+                        id: 'f3381c2e750a44edb792b3e8600965cc'
+                    }
                 }
                 composite: [
                     {

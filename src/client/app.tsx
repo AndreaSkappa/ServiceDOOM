@@ -4,6 +4,7 @@ import { ProgressBar } from '@servicenow/react-components/ProgressBar'
 import { loadWad } from './services/wad'
 import { startDoom } from './doom/doom-player'
 import { DoomAudio } from './doom/doom-audio'
+import { bannerUrl } from './assets'
 import './app.css'
 
 type Phase = 'idle' | 'loading' | 'playing' | 'error'
@@ -60,6 +61,9 @@ export default function App() {
                 style={{ display: phase === 'playing' ? 'block' : 'none' }}
                 onClick={e => e.currentTarget.focus()}
             />
+            {(phase === 'idle' || phase === 'loading') && (
+                <img className="doom-banner" src={bannerUrl} alt="ServiceDOOM" />
+            )}
             {phase === 'idle' && <Button label="Play" variant="primary" size="lg" onClicked={play} />}
             {phase === 'loading' && (
                 <div className="doom-panel">
