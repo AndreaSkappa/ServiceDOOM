@@ -1,7 +1,9 @@
 // Boots the DOOM engine (doom-engine.js, compiled from components/doom) on a
-// <canvas>: loads the IWAD bytes, blits frames and translates keyboard input.
+// <canvas>: loads the IWAD bytes, blits frames, translates keyboard input and
+// plays sound and music through DoomAudio (doom-audio.ts).
 // @ts-ignore - generated Emscripten module without type declarations
 import createDoomEngine from './doom-engine.js'
+import { DoomAudio } from './doom-audio'
 
 const KEY = {
     RIGHT: 0xae,
@@ -63,10 +65,13 @@ function toDoomKey(e: KeyboardEvent): number | null {
 export interface DoomOptions {
     canvas: HTMLCanvasElement
     wad: Uint8Array
+    // Create it inside the click handler that starts the game: browsers only
+    // allow audio to start from a user gesture.
+    audio?: DoomAudio
     onTitle?: (title: string) => void
 }
 
-export async function startDoom({ canvas, wad, onTitle }: DoomOptions): Promise<() => void> {
+export async function startDoom({ canvas, wad, audio, onTitle }: DoomOptions): Promise<() => void> {
     const ctx = canvas.getContext('2d')
     if (!ctx) throw new Error('Canvas 2D context not available')
 
@@ -78,6 +83,7 @@ export async function startDoom({ canvas, wad, onTitle }: DoomOptions): Promise<
         print: (t: string) => console.log('[doom]', t),
         printErr: (t: string) => console.warn('[doom]', t),
         snSetTitle: (t: string) => onTitle?.(t),
+        snAudio: audio,
         snDrawFrame: () => {
             if (!image || !pixels) return
             const src = new Uint32Array(engine.HEAPU32.buffer, bufferPtr, pixels.length)
@@ -97,12 +103,15 @@ export async function startDoom({ canvas, wad, onTitle }: DoomOptions): Promise<
     image = ctx.createImageData(width, height)
     pixels = new Uint32Array(image.data.buffer)
 
+    if (audio) audio.memory = () => engine.HEAPU8
+
     engine.FS.writeFile('/doom.wad', wad)
     const path = engine.stringToNewUTF8('/doom.wad')
     engine._sn_start(path)
     bufferPtr = engine._sn_screen_buffer()
 
     const onKey = (pressed: boolean) => (e: KeyboardEvent) => {
+        audio?.unlock()
         const key = toDoomKey(e)
         if (key === null) return
         e.preventDefault()
@@ -113,10 +122,14 @@ export async function startDoom({ canvas, wad, onTitle }: DoomOptions): Promise<
     canvas.tabIndex = 0
     canvas.addEventListener('keydown', down)
     canvas.addEventListener('keyup', up)
+    const unlock = () => audio?.unlock()
+    canvas.addEventListener('pointerdown', unlock)
     canvas.focus()
 
     return () => {
         canvas.removeEventListener('keydown', down)
         canvas.removeEventListener('keyup', up)
+        canvas.removeEventListener('pointerdown', unlock)
+        audio?.close()
     }
 }
