@@ -12,10 +12,12 @@ declare global {
                     br0: {
                         table: 'sys_script'
                         id: '75232a9107b145139fb95e51d85a5298'
+                        deleted: true
                     }
                     cs0: {
                         table: 'sys_script_client'
                         id: 'b932121d50474088838af1f650899039'
+                        deleted: true
                     }
                     package_json: {
                         table: 'sys_module'
@@ -144,6 +146,7 @@ declare global {
                     src_server_script_ts: {
                         table: 'sys_module'
                         id: '89270652d4e74374ab043667480aabc5'
+                        deleted: true
                     }
                     'wad-freedoom1-000': {
                         table: 'x_475313_svcdoom_wad_chunk'
