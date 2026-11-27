@@ -237,12 +237,15 @@ class Synth {
         private ctx: AudioContext,
         out: AudioNode,
     ) {
-        this.channels = Array.from({ length: 16 }, () => {
+        // Plain loop, not Array.from(..., mapFn): ServiceNow pages load legacy
+        // globals that replace Array.from with a version ignoring mapFn.
+        this.channels = []
+        for (let i = 0; i < 16; i++) {
             const panner = ctx.createStereoPanner()
             const g = ctx.createGain()
             g.connect(panner).connect(out)
-            return { program: 0, volume: 100, expression: 127, pan: 64, bend: 0, sustain: false, out: g, panner }
-        })
+            this.channels.push({ program: 0, volume: 100, expression: 127, pan: 64, bend: 0, sustain: false, out: g, panner })
+        }
         this.channels.forEach((_, i) => this.applyMix(i, 0))
 
         this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate)
@@ -480,8 +483,16 @@ export class DoomAudio {
 
     constructor() {
         this.ctx = new AudioContext()
+        // Music and effects together can exceed full scale: limit instead of clipping.
+        const limiter = this.ctx.createDynamicsCompressor()
+        limiter.threshold.value = -6
+        limiter.knee.value = 6
+        limiter.ratio.value = 12
+        limiter.attack.value = 0.003
+        limiter.release.value = 0.15
+        limiter.connect(this.ctx.destination)
         const master = this.ctx.createGain()
-        master.connect(this.ctx.destination)
+        master.connect(limiter)
         this.sfxOut = this.ctx.createGain()
         this.sfxOut.connect(master)
         this.musicOut = this.ctx.createGain()
