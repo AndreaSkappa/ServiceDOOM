@@ -8,22 +8,37 @@ OUT = sys.argv[1]
 def circle(cx, cy, r, n=48):
     return [(cx + r*math.cos(2*math.pi*i/n), cy + r*math.sin(2*math.pi*i/n)) for i in range(n)]
 
+def now_o(n=96):
+    """Round "now"-style O: a disc with a notch bitten out of the bottom (12 units wide)."""
+    cx, cy, R = 6, 7, 6            # outer disc
+    nx, ny, r = 6, 13.4, 2.3       # bottom notch
+    dd = ny - cy; a = (R*R - r*r + dd*dd) / (2*dd); h = math.sqrt(R*R - a*a)
+    tr = math.atan2(a, h); tl = math.atan2(a, -h)          # where the two circles meet
+    outer = []
+    for i in range(n+1):                                    # big arc, left meet -> over the top -> right meet
+        t = tl + (tr + 2*math.pi - tl) * i / n
+        outer.append((cx + R*math.cos(t), cy + R*math.sin(t)))
+    nr = math.atan2(cy + a - ny, h); nl = math.atan2(cy + a - ny, -h)
+    for i in range(1, n//3):                                # notch arc, right -> up -> left
+        t = nr + (nl - nr) * i / (n//3)
+        outer.append((nx + r*math.cos(t), ny + r*math.sin(t)))
+    return outer
+
 BIG = {  # 14 units tall, chevron bottoms
  'D': (10, [[(0,0),(7.5,0),(10,2.5),(10,11.5),(5,14),(0,11.5)],
             [(3.2,3),(5.8,3),(6.8,4),(6.8,9.6),(5,10.6),(3.2,9.6)]]),
  'O': (10, [[(1.5,0),(8.5,0),(10,1.5),(10,11.5),(5,14),(0,11.5),(0,1.5)],
             [(3.2,3),(6.8,3),(6.8,9.6),(5,10.6),(3.2,9.6)]]),
- 'N': (10, [[(1.5,0),(8.5,0),(10,1.5),(10,11.5),(5,14),(0,11.5),(0,1.5)],   # the green "now" O
-            circle(5, 6.4, 2.25)]),
+ 'N': (12, [now_o(), circle(6, 6.7, 2.7, 64)]),   # the green "now" O
  'M': (12, [[(0,0),(3.2,0),(6,4.6),(8.8,0),(12,0),(12,12.4),(10.4,14),(8.8,12.4),(8.8,7.2),
              (6,11.2),(3.2,7.2),(3.2,12.4),(1.6,14),(0,12.4)]]),
 }
 
 PAL = {
- 'hot':   dict(tech=('#3f7189','#1d3a4a','#86bdd0','#2a5267','#a9d6e4'), brick=('#e57a2c','#a8420f'),
+ 'hot':   dict(join='miter', tech=('#3f7189','#1d3a4a','#86bdd0','#2a5267','#a9d6e4'), brick=('#e57a2c','#a8420f'),
                side=('#b24a14','#6e2306'), bevel=('#bfe4ef','#6fa3b8','#f08a4b','#ffd27a','#f28a35'),
                edge='#5a1a05', outline='#3a1002', hole='#1a0500'),
- 'now':   dict(tech=('#2f6e3a','#163a1d','#9be88a','#21512a','#c4f5b6'), brick=('#4fc23c','#23781a'),
+ 'now':   dict(join='round', tech=('#2f6e3a','#163a1d','#9be88a','#21512a','#c4f5b6'), brick=('#4fc23c','#23781a'),
                side=('#2e8a22','#14470d'), bevel=('#e6ffdc','#9ef08c','#62d84e','#d6ffc6','#3fae2e'),
                edge='#123d0c', outline='#0c2a08', hole='#041402'),
 }
@@ -129,10 +144,10 @@ def logo(letters, split, bevel, depth, uid):
         s.append(f'<g clip-path="url(#t{uid})"><rect x="-2000" y="-2000" width="6000" height="6000" fill="url(#tech-{n})"/>'
                  f'<polyline points="{" ".join(f"{x:.1f},{y:.1f}" for x,y in split)}" fill="none" stroke="#000" stroke-width="3" opacity=".35"/></g>')
         s.append('<rect x="-2000" y="-2000" width="6000" height="6000" fill="url(#shade)"/>')
-        s.append(f'<path d="{p}" fill="none" stroke="{P["edge"]}" stroke-width="{2*bevel+4}" stroke-linejoin="miter"/>')
-        s.append(f'<path d="{p}" fill="none" stroke="url(#bevel-{n})" stroke-width="{2*bevel}" stroke-linejoin="miter"/>')
-        s.append(f'<path d="{p}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linejoin="miter"/></g>')
-        s.append(f'<path d="{p}" fill="none" stroke="{P["outline"]}" stroke-width="2.5" stroke-linejoin="miter"/>')
+        s.append(f'<path d="{p}" fill="none" stroke="{P["edge"]}" stroke-width="{2*bevel+4}" stroke-linejoin="{P["join"]}"/>')
+        s.append(f'<path d="{p}" fill="none" stroke="url(#bevel-{n})" stroke-width="{2*bevel}" stroke-linejoin="{P["join"]}"/>')
+        s.append(f'<path d="{p}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linejoin="{P["join"]}"/></g>')
+        s.append(f'<path d="{p}" fill="none" stroke="{P["outline"]}" stroke-width="2.5" stroke-linejoin="{P["join"]}"/>')
     return '\n'.join(s)
 
 # lowercase geometric "service": x-height = 1, monoline strokes with round caps
@@ -171,8 +186,8 @@ open(f'{OUT}/servicedoom-banner.svg', 'w').write(svg(BW, BH, 'ServiceDOOM', body
 
 # ---------- icon: the green "now" O in DOOM dress ----------
 IW = 512; u = 25
-ic = word('N', u, 0, (IW-10*u)/2 - 8, 70)
-isplit = torn_line(0, IW, 70+6.5*u, 2.5*u, 1.5, 3)
+ic = word('N', u, 0, (IW-12*u)/2 - 8, IW/2 - 7*u - 8)
+isplit = torn_line(0, IW, IW/2 - 8, 2.5*u, 1.5, 3)
 body = (f'<rect width="{IW}" height="{IW}" rx="96" fill="#14181d"/>'
         f'<rect x="8" y="8" width="{IW-16}" height="{IW-16}" rx="88" fill="none" stroke="#62d84e" stroke-width="6"/>'
         + logo(ic, isplit, 10, 14, 'i'))
