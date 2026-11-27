@@ -47,6 +47,22 @@ declare global {
                         table: 'sys_app_module'
                         id: '2aab01fb592541a88ab87a2b6b4bbb6d'
                     }
+                    'servicedoom-play-macroponent': {
+                        table: 'sys_ux_macroponent'
+                        id: 'bc83cb548e404841a681edc06ed5c30b'
+                    }
+                    'servicedoom-play-route': {
+                        table: 'sys_ux_app_route'
+                        id: 'ab194e89d89c498ca6ec48a0e48669cb'
+                    }
+                    'servicedoom-play-screen': {
+                        table: 'sys_ux_screen'
+                        id: '4839e338fb384135b02bcdc7eae947c8'
+                    }
+                    'servicedoom-play-screen-type': {
+                        table: 'sys_ux_screen_type'
+                        id: '40738f5ca58f44d8b4508ccebc26de97'
+                    }
                     'servicedoom-workspace': {
                         table: 'sys_ux_page_registry'
                         id: 'fcdb06fa4b114fc3a05c01c93166a366'

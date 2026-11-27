@@ -40,7 +40,7 @@ Record({
         title: 'ServiceDOOM Workspace',
         application: serviceDoomMenu,
         link_type: 'DIRECT',
-        query: 'now/servicedoom/home',
+        query: 'x/475313/servicedoom/play',
         roles: ['x_475313_svcdoom.player'],
         active: true,
         order: 50,
