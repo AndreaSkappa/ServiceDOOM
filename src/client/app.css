@@ -1,0 +1,34 @@
+html,
+body,
+#root {
+    margin: 0;
+    height: 100%;
+    background: #000;
+}
+
+.doom-app {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--now-static-space--md, 12px);
+    height: 100%;
+    color: rgb(var(--now-color_text--primary, 255, 255, 255));
+}
+
+.doom-canvas {
+    width: min(100vw, calc(100vh * 1.6));
+    aspect-ratio: 16 / 10;
+    image-rendering: pixelated;
+    outline: none;
+}
+
+.doom-panel {
+    width: min(480px, calc(100vw - 32px));
+}
+
+.doom-hint {
+    font-size: 12px;
+    opacity: 0.7;
+    text-align: center;
+}

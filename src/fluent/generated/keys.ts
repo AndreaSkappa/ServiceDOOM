@@ -29,6 +29,14 @@ declare global {
                         table: 'par_dashboard_tab'
                         id: '1d7bd0bb26f34f0cab825ceb87e3f450'
                     }
+                    'servicedoom-menu': {
+                        table: 'sys_app_application'
+                        id: 'd38f6a678cd74ea79e4ee9a9a5baacf8'
+                    }
+                    'servicedoom-menu-play': {
+                        table: 'sys_app_module'
+                        id: '969633083336498286ef1072bba04645'
+                    }
                     'servicedoom-workspace': {
                         table: 'sys_ux_page_registry'
                         id: 'fcdb06fa4b114fc3a05c01c93166a366'
@@ -129,8 +137,71 @@ declare global {
                         table: 'sys_module'
                         id: '89270652d4e74374ab043667480aabc5'
                     }
+                    'wad-freedoom1-000': {
+                        table: 'x_475313_svcdoom_wad_chunk'
+                        id: 'ccbc7a4f24e047e7ab47f4b0fc8c1f57'
+                    }
+                    'wad-freedoom1-001': {
+                        table: 'x_475313_svcdoom_wad_chunk'
+                        id: 'a657e1a632a34be5994c25ddd6861d29'
+                    }
+                    'wad-freedoom1-002': {
+                        table: 'x_475313_svcdoom_wad_chunk'
+                        id: '82d2340b818d455e9a0c86bbabc37e0c'
+                    }
+                    'wad-freedoom1-003': {
+                        table: 'x_475313_svcdoom_wad_chunk'
+                        id: '0da6849205ed458184690e095dba13be'
+                    }
+                    'wad-freedoom1-004': {
+                        table: 'x_475313_svcdoom_wad_chunk'
+                        id: 'a6c2ee066b444e35b10625dd7171fc23'
+                    }
+                    'wad-freedoom1-005': {
+                        table: 'x_475313_svcdoom_wad_chunk'
+                        id: '985ff22d523b498cba35dc3e60910d10'
+                    }
+                    'wad-freedoom1-006': {
+                        table: 'x_475313_svcdoom_wad_chunk'
+                        id: 'c845097c0aa34f73bf45364479ad0c8d'
+                    }
+                    'wad-freedoom1-007': {
+                        table: 'x_475313_svcdoom_wad_chunk'
+                        id: '3b403819a253456080cdf7eed28416ed'
+                    }
+                    'wad-freedoom1-008': {
+                        table: 'x_475313_svcdoom_wad_chunk'
+                        id: 'c658697ca8e64bbc9a0ceb68e85aa99c'
+                    }
+                    'wad-freedoom1-009': {
+                        table: 'x_475313_svcdoom_wad_chunk'
+                        id: '02d8d9b2f77148b48084169be79a623c'
+                    }
+                    'wad-freedoom1-010': {
+                        table: 'x_475313_svcdoom_wad_chunk'
+                        id: 'fd8afb6e8e8341d7ab7f93b5e7444bad'
+                    }
+                    'wad-freedoom1-011': {
+                        table: 'x_475313_svcdoom_wad_chunk'
+                        id: '35d3a271d3584d48bceba65fec90d2cf'
+                    }
+                    'wad-freedoom1-012': {
+                        table: 'x_475313_svcdoom_wad_chunk'
+                        id: '98e45ee269394a3893958d7298f557c1'
+                    }
+                    'wad-freedoom1-013': {
+                        table: 'x_475313_svcdoom_wad_chunk'
+                        id: '722694b5b3534bb28bb1c80cc48c5676'
+                    }
                 }
                 composite: [
+                    {
+                        table: 'ua_table_licensing_config'
+                        id: '03cd6665eadf4f859cca1f08d82d5011'
+                        key: {
+                            name: 'x_475313_svcdoom_wad_chunk'
+                        }
+                    },
                     {
                         table: 'par_dashboard_canvas'
                         id: '0cb443b30eb443f6ae24eeac8213c4a8'
@@ -153,6 +224,46 @@ declare global {
                         }
                     },
                     {
+                        table: 'sn_glider_source_artifact_m2m'
+                        id: '0e5b30554b154c65b9002071a30cbb1e'
+                        key: {
+                            application_file: 'e58e5038cf8b4059a89eef85527f4190'
+                            source_artifact: 'a800193b973749d3945eb30e13979ca0'
+                        }
+                    },
+                    {
+                        table: 'sys_ux_lib_asset'
+                        id: '170d62935a81439798c82757164412a2'
+                        key: {
+                            name: 'x_475313_svcdoom/main.js.map'
+                        }
+                    },
+                    {
+                        table: 'sn_glider_source_artifact_m2m'
+                        id: '1bc6ac631d0a4e7a8931fccae5a8c2e3'
+                        key: {
+                            application_file: '5233fb0d333440819761fc81f310855f'
+                            source_artifact: 'a800193b973749d3945eb30e13979ca0'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '24fac882376a46f193e0cb71704eeb48'
+                        key: {
+                            name: 'x_475313_svcdoom_wad_chunk'
+                            element: 'wad'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '29c2f80fa3ae415a9c015ec4c8be556e'
+                        key: {
+                            name: 'x_475313_svcdoom_wad_chunk'
+                            element: 'wad'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'par_dashboard_permission'
                         id: '2a4014d528c04c5abfeef1b1417fa6e9'
                         key: {
@@ -165,6 +276,29 @@ declare global {
                                     name: 'NULL'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sys_index'
+                        id: '4a1b8b0a411640c5a51717d7a8038b8f'
+                        key: {
+                            logical_table_name: 'x_475313_svcdoom_wad_chunk'
+                            col_name_string: 'wad,seq'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '4c79a81255b54f6d8e15ff7a9f0c499a'
+                        key: {
+                            name: 'x_475313_svcdoom_wad_chunk'
+                            element: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_page'
+                        id: '5233fb0d333440819761fc81f310855f'
+                        key: {
+                            endpoint: 'x_475313_svcdoom_play.do'
                         }
                     },
                     {
@@ -193,11 +327,83 @@ declare global {
                         }
                     },
                     {
+                        table: 'sn_glider_source_artifact_m2m'
+                        id: '6ef0d4c8dba74c18a38d5e4521466ea3'
+                        key: {
+                            application_file: '170d62935a81439798c82757164412a2'
+                            source_artifact: 'a800193b973749d3945eb30e13979ca0'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '849f295a3fd94848af5ad61a4cfbf913'
+                        key: {
+                            name: 'x_475313_svcdoom_wad_chunk'
+                            element: 'data'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'par_dashboard_visibility'
                         id: 'a351b143dbd94cfaa77aa4369a48b3f9'
                         key: {
                             dashboard: '8e55b08f64f54bd1882efd27fdfbf023'
                             experience: 'fcdb06fa4b114fc3a05c01c93166a366'
+                        }
+                    },
+                    {
+                        table: 'sn_glider_source_artifact'
+                        id: 'a800193b973749d3945eb30e13979ca0'
+                        key: {
+                            name: 'x_475313_svcdoom_play.do - BYOUI Files'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'b56b9d0ca16f43dcb09841407806a11d'
+                        key: {
+                            name: 'x_475313_svcdoom_wad_chunk'
+                            element: 'data'
+                        }
+                    },
+                    {
+                        table: 'sys_db_object'
+                        id: 'c67984bb98ae4dfeb6d23f96fc831fc8'
+                        key: {
+                            name: 'x_475313_svcdoom_wad_chunk'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'dd477a9bd1e248ea933b4711ebd0c32e'
+                        key: {
+                            name: 'x_475313_svcdoom_wad_chunk'
+                            element: 'seq'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: 'e2a964a4d6a9495a814056a623895143'
+                        key: {
+                            name: 'x_475313_svcdoom_wad_chunk'
+                            element: 'NULL'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_ux_lib_asset'
+                        id: 'e58e5038cf8b4059a89eef85527f4190'
+                        key: {
+                            name: 'x_475313_svcdoom/main'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: 'f2491dfb55ca4bdf8c031129047415c1'
+                        key: {
+                            name: 'x_475313_svcdoom_wad_chunk'
+                            element: 'seq'
+                            language: 'en'
                         }
                     },
                 ]
