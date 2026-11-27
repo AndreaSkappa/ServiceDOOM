@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/images/servicedoom-banner.svg" alt="ServiceDOOM" width="720">
+</p>
+
 # ServiceDOOM
 
 DOOM, playable inside ServiceNow.
