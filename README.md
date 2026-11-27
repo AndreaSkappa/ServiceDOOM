@@ -1,11 +1,119 @@
 # ServiceDOOM
 
-DOOM running inside ServiceNow: a scoped application (`x_475313_svcdoom`) built with the
-ServiceNow SDK (Fluent) whose UI page `x_475313_svcdoom_play.do` plays the original DOOM
-engine compiled to WebAssembly, with the free [Freedoom](https://freedoom.github.io) game data.
+DOOM, playable inside ServiceNow.
 
-See [`components/doom/README.md`](components/doom/README.md) for how the engine and game data
-are built and packed.
+ServiceDOOM is a ServiceNow scoped application (`x_475313_svcdoom`) that runs the original
+DOOM engine in the browser, directly on your instance. The engine is compiled to WebAssembly
+and plays the free [Freedoom](https://freedoom.github.io) game data, so no commercial id
+Software files are needed. Everything ships as ordinary app metadata: no external hosting,
+no plugins, no browser extensions.
+
+## What it is for
+
+ServiceDOOM is a fun demo, not a business application. It is useful to:
+
+- show what a modern ServiceNow app can do beyond forms and lists: a React UI page, a
+  Next Experience workspace and a C engine compiled to WebAssembly, all deployed with the
+  ServiceNow SDK;
+- serve as a worked example of the SDK (Fluent): tables, roles, ACLs, UI pages, a workspace,
+  a dashboard and application menus defined in TypeScript;
+- show how to ship binary data that the platform cannot store as a file: the game data is
+  split into compressed chunks stored in a table and reassembled in the browser;
+- take a break between incidents.
+
+## What gets installed
+
+| Item | Name | Purpose |
+|------|------|---------|
+| Role | `x_475313_svcdoom.player` | Required to play. Includes `canvas_user`, which the workspace needs. |
+| UI page | `x_475313_svcdoom_play.do` | The game itself, full screen. |
+| Workspace | `/now/servicedoom/home` | Next Experience workspace whose landing dashboard embeds the game. |
+| Application menu | **ServiceDOOM** → *Play*, *ServiceDOOM Workspace* | Navigation entries, visible to the player role. |
+| Table | `x_475313_svcdoom_wad_chunk` | The Freedoom IWAD as 14 gzip+base64 chunks (about 14 MB of text). Readable by players, writable only by admins. |
+
+## Install on an instance
+
+The app is installed from source with the ServiceNow SDK.
+
+### Requirements
+
+- An instance where you have the `admin` role. A free
+  [Personal Developer Instance](https://developer.servicenow.com) works.
+- A recent release with Next Experience workspaces and dashboards. The workspace dashboard
+  uses the out-of-the-box iFrame component (scope `sn_iframe`).
+- [Node.js](https://nodejs.org) 20.18 or later and git.
+
+### Steps
+
+1. Clone the repository and install the dependencies:
+
+   ```bash
+   git clone https://github.com/AndreaSkappa/ServiceDOOM.git
+   cd ServiceDOOM
+   npm install
+   ```
+
+2. Save credentials for the target instance. You are prompted for username and password;
+   they are stored encrypted on your machine, never in the repository:
+
+   ```bash
+   npx now-sdk auth --add https://<instance>.service-now.com --type basic --alias myinstance
+   npx now-sdk auth --use myinstance
+   ```
+
+   Use `--type oauth` instead if the instance has OAuth set up for the SDK.
+
+3. Build, then install. Always build first: `deploy` pushes the last successful build.
+
+   ```bash
+   npm run build
+   npm run deploy
+   ```
+
+   To install the same build on more instances, add an alias for each one and run
+   `npx now-sdk install --auth <alias>`.
+
+4. On the instance, give the `x_475313_svcdoom.player` role to the users (or a group) who
+   should play. Admins already have access.
+
+5. Open **ServiceDOOM → Play** in the application navigator, or go to
+   `https://<instance>.service-now.com/x_475313_svcdoom_play.do`, and press **Play**.
+   The first start downloads the game data (about 14 MB) from the instance.
+
+### Update and uninstall
+
+- To update, pull the latest changes and repeat step 3. The SDK upgrades the app in place.
+- To uninstall, remove ServiceDOOM from the instance's application manager (**System
+  Applications → My Company Applications** on older releases, **Application Manager** on
+  newer ones). This removes the app's records, including the game data table.
+
+### Before installing on a shared instance
+
+The project still contains the sample files of the SDK template (`src/fluent/example.now.ts`,
+`src/server/script.ts`). They install a client script and a business rule on **Incident**
+that show info messages ("Table loaded successfully!!" on every incident form, and state
+changes on update). Leave them out of instances other people use: remove those definitions
+before building, or deactivate the two records after installing.
+
+## Controls
+
+| Key | Action |
+|-----|--------|
+| Arrows / W, S | Move forward and back |
+| Arrows / A, D | Turn / strafe |
+| Ctrl | Fire |
+| Space / E | Open doors, use switches |
+| Shift | Run |
+| Esc | Menu |
+| Enter | Confirm |
+
+Click the game first so it receives the keyboard. Sound is not implemented yet.
+
+## Development
+
+See [`CLAUDE.md`](CLAUDE.md) for the project layout and commands, and
+[`components/doom/README.md`](components/doom/README.md) for rebuilding the engine and
+re-packing the game data.
 
 ## License
 
