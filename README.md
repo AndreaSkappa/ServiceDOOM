@@ -12,6 +12,21 @@ and plays the free [Freedoom](https://freedoom.github.io) game data, so no comme
 Software files are needed. Everything ships as ordinary app metadata: no external hosting,
 no plugins, no browser extensions.
 
+<p align="center">
+  <img src="docs/images/screenshots/gameplay.gif" alt="Playing ServiceDOOM in the ServiceDOOM workspace" width="640">
+</p>
+
+## Screenshots
+
+All captured on a Personal Developer Instance, in the ServiceDOOM workspace.
+
+| | |
+|---|---|
+| ![Starting the game: Play button, game data loading, Freedoom title screen](docs/images/screenshots/launch.gif) | ![First level of Freedoom inside the workspace](docs/images/screenshots/gameplay-workspace.jpg) |
+| Press **Play**: the game data loads from the instance, then the engine starts. | E1M1 in the workspace's *Play* page. |
+| ![Firing the pistol](docs/images/screenshots/firing.jpg) | ![Automap](docs/images/screenshots/automap.jpg) |
+| Shooting (Ctrl). | Automap (Tab). |
+
 ## What it is for
 
 ServiceDOOM is a fun demo, not a business application. It is useful to:
