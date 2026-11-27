@@ -1,8 +1,4 @@
 <p align="center">
-  <img src="docs/images/servicedoom-icon.svg" alt="ServiceDOOM icon" width="128">
-</p>
-
-<p align="center">
   <img src="docs/images/servicedoom-banner.svg" alt="ServiceDOOM" width="720">
 </p>
 
