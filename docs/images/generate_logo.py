@@ -8,28 +8,29 @@ OUT = sys.argv[1]
 def circle(cx, cy, r, n=48):
     return [(cx + r*math.cos(2*math.pi*i/n), cy + r*math.sin(2*math.pi*i/n)) for i in range(n)]
 
-def now_o(n=96):
-    """Round "now"-style O: a disc with a notch bitten out of the bottom (12 units wide)."""
-    cx, cy, R = 6, 7, 6            # outer disc
-    nx, ny, r = 6, 13.4, 2.3       # bottom notch
+def arc(cx, cy, r, t0, t1, n):
+    return [(cx + r*math.cos(t0 + (t1-t0)*i/n), cy + r*math.sin(t0 + (t1-t0)*i/n)) for i in range(n+1)]
+
+def now_o():
+    """Green "now" O: the same chamfered top as the other O, a round bottom with a notch (10 units wide)."""
+    cx, cy, R = 5, 8.5, 5          # round bottom half
+    nx, ny, r = 5, 14, 1.8         # notch bitten out of the bottom
     dd = ny - cy; a = (R*R - r*r + dd*dd) / (2*dd); h = math.sqrt(R*R - a*a)
-    tr = math.atan2(a, h); tl = math.atan2(a, -h)          # where the two circles meet
-    outer = []
-    for i in range(n+1):                                    # big arc, left meet -> over the top -> right meet
-        t = tl + (tr + 2*math.pi - tl) * i / n
-        outer.append((cx + R*math.cos(t), cy + R*math.sin(t)))
+    tr = math.atan2(a, h); tl = math.atan2(a, -h)                 # where the two circles meet
+    outer = arc(cx, cy, R, tl, math.pi, 24)                       # bottom-left curve up to the left side
+    outer += [(0,1.5), (1.5,0), (8.5,0), (10,1.5)]                # chamfered top, like the other O
+    outer += arc(cx, cy, R, 0, tr, 24)                            # right side down to the notch
     nr = math.atan2(cy + a - ny, h); nl = math.atan2(cy + a - ny, -h)
-    for i in range(1, n//3):                                # notch arc, right -> up -> left
-        t = nr + (nl - nr) * i / (n//3)
-        outer.append((nx + r*math.cos(t), ny + r*math.sin(t)))
-    return outer
+    outer += arc(nx, ny, r, nr, nl - 2*math.pi if nl > nr else nl, 20)[1:-1]   # notch, over its top
+    hole = [(3.2,3), (6.8,3)] + arc(5, 8.4, 1.8, 0, math.pi, 24)  # flat-topped counter, round bottom
+    return [outer, hole]
 
 BIG = {  # 14 units tall, chevron bottoms
  'D': (10, [[(0,0),(7.5,0),(10,2.5),(10,11.5),(5,14),(0,11.5)],
             [(3.2,3),(5.8,3),(6.8,4),(6.8,9.6),(5,10.6),(3.2,9.6)]]),
  'O': (10, [[(1.5,0),(8.5,0),(10,1.5),(10,11.5),(5,14),(0,11.5),(0,1.5)],
             [(3.2,3),(6.8,3),(6.8,9.6),(5,10.6),(3.2,9.6)]]),
- 'N': (12, [now_o(), circle(6, 6.7, 2.7, 64)]),   # the green "now" O
+ 'N': (10, now_o()),   # the green "now" O
  'M': (12, [[(0,0),(3.2,0),(6,4.6),(8.8,0),(12,0),(12,12.4),(10.4,14),(8.8,12.4),(8.8,7.2),
              (6,11.2),(3.2,7.2),(3.2,12.4),(1.6,14),(0,12.4)]]),
 }
@@ -186,7 +187,7 @@ open(f'{OUT}/servicedoom-banner.svg', 'w').write(svg(BW, BH, 'ServiceDOOM', body
 
 # ---------- icon: the green "now" O in DOOM dress ----------
 IW = 512; u = 25
-ic = word('N', u, 0, (IW-12*u)/2 - 8, IW/2 - 7*u - 8)
+ic = word('N', u, 0, (IW-10*u)/2 - 8, IW/2 - 7*u - 8)
 isplit = torn_line(0, IW, IW/2 - 8, 2.5*u, 1.5, 3)
 body = (f'<rect width="{IW}" height="{IW}" rx="96" fill="#14181d"/>'
         f'<rect x="8" y="8" width="{IW-16}" height="{IW-16}" rx="88" fill="none" stroke="#62d84e" stroke-width="6"/>'
