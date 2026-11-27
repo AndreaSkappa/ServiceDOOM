@@ -31,8 +31,8 @@ ServiceDOOM is a fun demo, not a business application. It is useful to:
 |------|------|---------|
 | Role | `x_475313_svcdoom.player` | Required to play. Includes `canvas_user`, which the workspace needs. |
 | UI page | `x_475313_svcdoom_play.do` | The game itself, full screen. |
-| Workspace | `/now/servicedoom/home` | Next Experience workspace whose landing dashboard embeds the game. |
-| Application menu | **ServiceDOOM** → *Play*, *ServiceDOOM Workspace* | Navigation entries, visible to the player role. |
+| Workspace | `/x/475313/servicedoom` | Next Experience workspace. It opens on a *Play* page that embeds the game; a *Home* dashboard (`/x/475313/servicedoom/home`) embeds it too. |
+| Application menu | **ServiceDOOM** → *ServiceDOOM Workspace*, *Play* | Navigation entries, visible to the player role: the workspace's Play page and the full-screen UI page. |
 | Table | `x_475313_svcdoom_wad_chunk` | The Freedoom IWAD as 14 gzip+base64 chunks (about 14 MB of text). Readable by players, writable only by admins. |
 
 ## Install on an instance
@@ -91,27 +91,31 @@ The app is installed from source with the ServiceNow SDK.
   Applications → My Company Applications** on older releases, **Application Manager** on
   newer ones). This removes the app's records, including the game data table.
 
-### Before installing on a shared instance
+### Upgrading from an early build
 
-The project still contains the sample files of the SDK template (`src/fluent/example.now.ts`,
-`src/server/script.ts`). They install a client script and a business rule on **Incident**
-that show info messages ("Table loaded successfully!!" on every incident form, and state
-changes on update). Leave them out of instances other people use: remove those definitions
-before building, or deactivate the two records after installing.
+Early builds of the app included the SDK template's sample client script and business rule
+on **Incident** (info messages such as "Table loaded successfully!!"). They have been
+removed: upgrading an instance that had them deletes those two records.
 
 ## Controls
 
 | Key | Action |
 |-----|--------|
-| Arrows / W, S | Move forward and back |
-| Arrows / A, D | Turn / strafe |
+| Up, Down / W, S | Move forward and back |
+| Left, Right | Turn |
+| A, D | Strafe |
 | Ctrl | Fire |
 | Space / E | Open doors, use switches |
 | Shift | Run |
+| Alt + arrows | Strafe |
+| Tab | Automap |
+| 1-7 | Select weapon |
 | Esc | Menu |
 | Enter | Confirm |
+| F1-F12, Pause | Standard DOOM function keys (help, save, load, ...) and pause |
 
-Click the game first so it receives the keyboard. Sound is not implemented yet.
+Click the game first so it receives the keyboard. Sound effects and music play through
+Web Audio; the music uses a small built-in synthesizer, so it sounds different from DOS DOOM.
 
 ## Development
 
