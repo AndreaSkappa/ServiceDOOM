@@ -32,3 +32,17 @@ Record({
         order: 100,
     },
 })
+
+Record({
+    $id: Now.ID['servicedoom-menu-workspace'],
+    table: 'sys_app_module',
+    data: {
+        title: 'ServiceDOOM Workspace',
+        application: serviceDoomMenu,
+        link_type: 'DIRECT',
+        query: 'now/servicedoom/home',
+        roles: ['x_475313_svcdoom.player'],
+        active: true,
+        order: 50,
+    },
+})
