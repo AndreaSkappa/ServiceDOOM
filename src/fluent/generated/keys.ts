@@ -63,6 +63,21 @@ declare global {
                         table: 'sys_ux_screen_type'
                         id: '40738f5ca58f44d8b4508ccebc26de97'
                     }
+                    'servicedoom-theme': {
+                        table: 'sys_ux_theme'
+                        id: '9bd2851eb8bf4301976960ac3a5d36c1'
+                        deleted: true
+                    }
+                    'servicedoom-theme-colors': {
+                        table: 'sys_ux_style'
+                        id: '500319dcfa8145678877ab4f490212d0'
+                        deleted: true
+                    }
+                    'servicedoom-theme-colors-m2m': {
+                        table: 'm2m_theme_style'
+                        id: 'aedfa81ab9994e36979e78b0e0709f07'
+                        deleted: true
+                    }
                     'servicedoom-workspace': {
                         table: 'sys_ux_page_registry'
                         id: 'fcdb06fa4b114fc3a05c01c93166a366'
@@ -158,6 +173,11 @@ declare global {
                     'servicedoom-workspace-route-acl': {
                         table: 'sys_security_acl'
                         id: 'f51ee9e3f8e54244833fccafa13a061b'
+                    }
+                    'servicedoom-workspace-theme': {
+                        table: 'm2m_app_config_theme'
+                        id: 'f0f85f11f24f4b81a134c69f161b2202'
+                        deleted: true
                     }
                     src_server_script_ts: {
                         table: 'sys_module'

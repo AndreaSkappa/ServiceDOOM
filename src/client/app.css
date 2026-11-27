@@ -1,34 +1,249 @@
+/* ServiceDOOM page: hellish "tech base" look around the game canvas.
+   Pure CSS, no image assets; colours echo the DOOM palette (blood red,
+   flame orange, rust brown, gunmetal) without reproducing any game artwork. */
+
+:root {
+    --doom-black: #0b0806;
+    --doom-rust: #3a1f12;
+    --doom-blood: #a3120c;
+    --doom-red: #d81e10;
+    --doom-flame: #ff7a12;
+    --doom-gold: #ffc23a;
+    --doom-steel-light: #8c8578;
+    --doom-steel: #55504a;
+    --doom-steel-dark: #24211e;
+    --doom-text: #e8d9c4;
+    --doom-text-dim: #a8957c;
+    --doom-font-display: Impact, 'Haettenschweiler', 'Arial Narrow Bold', 'Arial Black', sans-serif;
+    --doom-font-body: 'Trebuchet MS', 'Segoe UI', Arial, sans-serif;
+}
+
 html,
 body,
 #root {
     margin: 0;
     height: 100%;
-    background: #000;
+}
+
+body {
+    background-color: var(--doom-black);
+    /* Hellfire glow rising from below, over faint scanlines. */
+    background-image:
+        radial-gradient(ellipse 90% 55% at 50% 115%, rgba(255, 90, 10, 0.38), rgba(170, 20, 10, 0.18) 45%, transparent 75%),
+        radial-gradient(ellipse 60% 40% at 50% -10%, rgba(80, 40, 20, 0.35), transparent 70%),
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 3px);
+    color: var(--doom-text);
+    font-family: var(--doom-font-body);
+    overflow: hidden;
 }
 
 .doom-app {
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: var(--now-static-space--md, 12px);
+    gap: 20px;
     height: 100%;
-    color: rgb(var(--now-color_text--primary, 255, 255, 255));
+    padding: 16px;
+}
+
+.doom-app--playing {
+    gap: 8px;
+    padding: 8px;
+}
+
+/* --- Title ----------------------------------------------------------------- */
+
+.doom-title {
+    text-align: center;
+    user-select: none;
+}
+
+.doom-logo {
+    position: relative;
+    margin: 0;
+    font-family: var(--doom-font-display);
+    font-size: clamp(44px, 9vw, 112px);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transform: perspective(500px) rotateX(14deg);
+    /* Molten metal: yellow core cooling to blood red. */
+    background: linear-gradient(180deg, var(--doom-gold) 0%, var(--doom-flame) 38%, var(--doom-red) 62%, #5e0904 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-stroke: 2px #1a0503;
+    filter: drop-shadow(0 4px 0 #1a0503) drop-shadow(0 0 22px rgba(255, 80, 0, 0.45));
+    animation: doom-flicker 4s infinite;
+}
+
+.doom-tagline {
+    margin: 14px 0 0;
+    font-size: clamp(12px, 1.6vw, 16px);
+    font-weight: bold;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--doom-text-dim);
+    text-shadow: 0 1px 0 #000;
+}
+
+@keyframes doom-flicker {
+    0%, 100% { filter: drop-shadow(0 4px 0 #1a0503) drop-shadow(0 0 22px rgba(255, 80, 0, 0.45)); }
+    47% { filter: drop-shadow(0 4px 0 #1a0503) drop-shadow(0 0 30px rgba(255, 110, 0, 0.6)); }
+    50% { filter: drop-shadow(0 4px 0 #1a0503) drop-shadow(0 0 12px rgba(255, 60, 0, 0.3)); }
+    53% { filter: drop-shadow(0 4px 0 #1a0503) drop-shadow(0 0 26px rgba(255, 90, 0, 0.55)); }
+}
+
+/* --- Play button --------------------------------------------------------- */
+
+.doom-button {
+    min-width: 220px;
+    padding: 14px 40px;
+    border: 3px solid;
+    border-color: #ff9a4a #6e0a05 #4a0603 #e0502a; /* bevel: lit top-left */
+    border-radius: 2px;
+    background: linear-gradient(180deg, #e8341c 0%, var(--doom-blood) 55%, #6a0a06 100%);
+    box-shadow:
+        0 0 0 3px var(--doom-steel-dark),
+        0 0 0 5px var(--doom-steel),
+        0 6px 18px rgba(0, 0, 0, 0.7),
+        0 0 28px rgba(255, 60, 0, 0.35);
+    color: #fff3d6;
+    font-family: var(--doom-font-display);
+    font-size: 28px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-shadow: 0 2px 0 #3a0402, 0 0 10px rgba(255, 200, 80, 0.5);
+    cursor: pointer;
+    transition: transform 80ms ease, filter 120ms ease;
+}
+
+.doom-button:hover {
+    filter: brightness(1.15) saturate(1.1);
+}
+
+.doom-button:active {
+    transform: translateY(2px);
+    border-color: #4a0603 #e0502a #ff9a4a #6e0a05; /* pressed: bevel inverts */
+}
+
+.doom-button:focus-visible {
+    outline: 3px solid var(--doom-gold);
+    outline-offset: 6px;
+}
+
+/* --- Loading / error panel ---------------------------------------------- */
+
+.doom-panel {
+    box-sizing: border-box;
+    width: min(480px, calc(100vw - 32px));
+    padding: 16px 18px;
+    border: 3px solid;
+    border-color: var(--doom-steel-light) var(--doom-steel-dark) var(--doom-steel-dark) var(--doom-steel-light);
+    background: linear-gradient(180deg, #2c2722, #1a1714);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+}
+
+.doom-loading-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-family: var(--doom-font-display);
+    font-size: 18px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--doom-gold);
+    text-shadow: 0 1px 0 #000;
+}
+
+.doom-progress {
+    height: 18px;
+    padding: 2px;
+    border: 2px solid;
+    border-color: var(--doom-steel-dark) var(--doom-steel-light) var(--doom-steel-light) var(--doom-steel-dark);
+    background: #0a0807;
+}
+
+.doom-progress-fill {
+    height: 100%;
+    /* Segmented "ammo counter" fill. */
+    background:
+        repeating-linear-gradient(90deg, transparent 0 10px, rgba(0, 0, 0, 0.55) 10px 12px),
+        linear-gradient(180deg, var(--doom-gold), var(--doom-flame) 45%, var(--doom-red));
+    box-shadow: 0 0 12px rgba(255, 100, 0, 0.55);
+    transition: width 200ms ease-out;
+}
+
+.doom-error {
+    border-color: #ff5a3a #5e0904 #5e0904 #ff5a3a;
+    color: #ffd2c4;
+    font-weight: bold;
+}
+
+/* --- Game ------------------------------------------------------------------ */
+
+.doom-frame {
+    flex: 0 1 auto;
+    min-height: 0;
+    padding: 6px;
+    border: 4px solid;
+    border-color: var(--doom-steel-light) var(--doom-steel-dark) var(--doom-steel-dark) var(--doom-steel-light);
+    background: linear-gradient(135deg, #6b645b, #3a3632 50%, #22201d);
+    box-shadow:
+        0 0 0 2px #000,
+        0 10px 30px rgba(0, 0, 0, 0.8),
+        0 0 40px rgba(255, 60, 0, 0.18);
+    line-height: 0;
 }
 
 .doom-canvas {
-    width: min(100vw, calc(100vh * 1.6));
+    display: block;
+    /* Fit the 16:10 game inside the page, leaving room for the frame and hint. */
+    width: min(calc(100vw - 48px), calc((100vh - 64px) * 1.6));
     aspect-ratio: 16 / 10;
     image-rendering: pixelated;
+    background: #000;
     outline: none;
 }
 
-.doom-panel {
-    width: min(480px, calc(100vw - 32px));
+.doom-canvas:focus-visible {
+    box-shadow: 0 0 0 2px var(--doom-flame);
 }
 
-.doom-hint {
+.doom-hint,
+.doom-credits {
     font-size: 12px;
-    opacity: 0.7;
     text-align: center;
+    color: var(--doom-text-dim);
+    text-shadow: 0 1px 0 #000;
+}
+
+.doom-hint kbd {
+    padding: 0 5px;
+    border: 1px solid;
+    border-color: var(--doom-steel-light) var(--doom-steel-dark) var(--doom-steel-dark) var(--doom-steel-light);
+    border-radius: 2px;
+    background: #2c2722;
+    color: var(--doom-gold);
+    font-family: inherit;
+    font-size: 11px;
+}
+
+.doom-credits {
+    position: absolute;
+    bottom: 10px;
+    opacity: 0.7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .doom-logo {
+        animation: none;
+    }
+    .doom-button,
+    .doom-progress-fill {
+        transition: none;
+    }
 }
