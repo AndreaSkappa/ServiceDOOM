@@ -1,9 +1,11 @@
-<html>
+<html class="-polaris">
     <head>
         <title>ServiceDOOM</title>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <script src="./main.tsx" type="module"></script>
+        <!-- Injects window.g_ck (session token) required by the Table API calls. -->
+        <sdk:now-ux-globals></sdk:now-ux-globals>
+        <script src="main.tsx?uxpcb=$[UxFrameworkScriptables.getFlushTimestamp()]" type="module"></script>
     </head>
     <body>
         <div id="root"></div>

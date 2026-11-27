@@ -25,6 +25,10 @@ declare global {
                         table: 'par_dashboard'
                         id: '8e55b08f64f54bd1882efd27fdfbf023'
                     }
+                    'servicedoom-dashboard-game-widget': {
+                        table: 'par_dashboard_widget'
+                        id: '1e04598c2b4d40559206367f4aacf4eb'
+                    }
                     'servicedoom-dashboard-play-tab': {
                         table: 'par_dashboard_tab'
                         id: '1d7bd0bb26f34f0cab825ceb87e3f450'
@@ -36,6 +40,10 @@ declare global {
                     'servicedoom-menu-play': {
                         table: 'sys_app_module'
                         id: '969633083336498286ef1072bba04645'
+                    }
+                    'servicedoom-menu-workspace': {
+                        table: 'sys_app_module'
+                        id: '2aab01fb592541a88ab87a2b6b4bbb6d'
                     }
                     'servicedoom-workspace': {
                         table: 'sys_ux_page_registry'
