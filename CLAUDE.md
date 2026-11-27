@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-ServiceDOOM is a ServiceNow scoped application built with the ServiceNow SDK (`@servicenow/sdk` 4.14.3) in **Fluent**, the SDK's TypeScript DSL for ServiceNow metadata. It was scaffolded from the `typescript.basic` template. `src/fluent/example.now.ts` and `src/server/script.ts` are still the template's sample client script and business rule on `incident`, not app features.
+ServiceDOOM is a ServiceNow scoped application built with the ServiceNow SDK (`@servicenow/sdk` 4.14.3) in **Fluent**, the SDK's TypeScript DSL for ServiceNow metadata. It was scaffolded from the `typescript.basic` template. The template's sample client script and business rule on `incident` were removed; their `cs0` / `br0` (and `src_server_script_ts`) entries stay in `keys.ts`, marked `deleted: true`, on purpose so installs and upgrades delete those records from instances that had them. Don't remove those entries.
 
 The game is the original DOOM engine (GPL-2.0, via doomgeneric) compiled to WebAssembly and played with the Freedoom IWAD (BSD) in the React UI page `x_475313_svcdoom_play.do`. See `components/doom/README.md` for licensing and rebuild steps. Never commit commercial id Software WADs.
 
