@@ -1,4 +1,4 @@
-# Generates the README banner and icon: python3 docs/images/generate_logo.py docs/images
+# Generates the README banners (stacked + wide) and the icon: python3 docs/images/generate_logo.py docs/images
 # Original artwork: hand-made letterforms mixing a 90s shareware-box look (bevelled
 # frames, tech-panel top half, brick bottom half) with a lowercase "service" and a
 # green "now"-style O. No id Software or ServiceNow artwork files are used.
@@ -196,3 +196,16 @@ body = (f'<rect width="{IW}" height="{IW}" rx="96" fill="#14181d"/>'
         f'<rect x="8" y="8" width="{IW-16}" height="{IW-16}" rx="88" fill="none" stroke="#62d84e" stroke-width="6"/>'
         + logo(ic, isplit, 10, 14, 'i'))
 open(f'{OUT}/servicedoom-icon.svg', 'w').write(svg(IW, IW, 'ServiceDOOM icon', body))
+
+# ---------- wide banner: "service" and DOOM on one line ----------
+WH = 440; su = 118; wunit, wgap = 18, 20; pad, sep = 40, 46
+sv_w = (sum(w for _,w,_ in SERVICE) + .14*(len(SERVICE)-1)) * su
+dw = width('DONM', wunit, wgap)
+WW = int(pad + sv_w + sep + dw + pad + 20)
+wtop = 62; dx0 = pad + sv_w + sep
+wl = flare(word('DONM', wunit, wgap, dx0, wtop), dx0 + dw/2, wtop, dw/2, 0.30)
+wsplit = torn_line(dx0-40, dx0+dw+40, wtop+7.2*wunit, 3.2*wunit, 4, 1)
+baseline = wtop + 11.5*wunit          # "service" sits on the line where the letters' chevrons start
+body = service_word(pad + sv_w/2, baseline - su, su) + logo(wl, wsplit, 8, 14, 'w')
+open(f'{OUT}/servicedoom-banner-wide.svg', 'w').write(svg(WW, WH, 'ServiceDOOM', body))
+print('wide banner', WW, 'x', WH)
