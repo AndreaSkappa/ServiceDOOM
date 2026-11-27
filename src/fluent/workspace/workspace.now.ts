@@ -1,12 +1,14 @@
 import { Acl, Workspace } from '@servicenow/sdk/core'
 import { playerRole } from './roles.now'
 
-// Reachable at /now/servicedoom/home
+// Reachable at /x/475313/servicedoom (scoped workspaces live under
+// /x/<vendor>/<path>, not /now/<path>). Lands on the game page (play-page.now.ts);
+// the home dashboard stays at /x/475313/servicedoom/home.
 export const serviceDoomWorkspace = Workspace({
     $id: Now.ID['servicedoom-workspace'],
     title: 'ServiceDOOM',
     path: 'servicedoom',
-    landingPath: 'home',
+    landingPath: 'play',
     active: true,
     tables: [],
 })

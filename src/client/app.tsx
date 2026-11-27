@@ -3,6 +3,8 @@ import { Button } from '@servicenow/react-components/Button'
 import { ProgressBar } from '@servicenow/react-components/ProgressBar'
 import { loadWad } from './services/wad'
 import { startDoom } from './doom/doom-player'
+import { DoomAudio } from './doom/doom-audio'
+import { bannerUrl } from './assets'
 import './app.css'
 
 type Phase = 'idle' | 'loading' | 'playing' | 'error'
@@ -27,15 +29,25 @@ export default function App() {
 
     const play = useCallback(async () => {
         setPhase('loading')
+        // Created during the click so the browser lets it make sound.
+        let audio: DoomAudio | undefined
+        try {
+            audio = new DoomAudio()
+            audio.unlock()
+        } catch (e) {
+            console.warn('[doom] audio unavailable', e)
+        }
         try {
             const wad = await loadWad(WAD_NAME, setProgress)
             setPhase('playing')
             stopRef.current = await startDoom({
                 canvas: canvasRef.current!,
                 wad,
+                audio,
                 onTitle: t => setTitle(`ServiceDOOM - ${t}`),
             })
         } catch (e) {
+            audio?.close()
             setError(e instanceof Error ? e.message : String(e))
             setPhase('error')
         }
@@ -49,6 +61,9 @@ export default function App() {
                 style={{ display: phase === 'playing' ? 'block' : 'none' }}
                 onClick={e => e.currentTarget.focus()}
             />
+            {(phase === 'idle' || phase === 'loading') && (
+                <img className="doom-banner" src={bannerUrl} alt="ServiceDOOM" />
+            )}
             {phase === 'idle' && <Button label="Play" variant="primary" size="lg" onClicked={play} />}
             {phase === 'loading' && (
                 <div className="doom-panel">

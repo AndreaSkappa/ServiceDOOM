@@ -11,13 +11,14 @@ OUT="$HERE/../../src/client/doom"
 mkdir -p "$OUT"
 
 SOURCES=$(ls "$HERE"/engine/*.c | grep -v -E '/(i_sound|i_cdmus)\.c$' || true)
-SOURCES="$SOURCES $HERE/engine/i_sound.c $HERE/engine/i_cdmus.c $HERE/platform/doomgeneric_servicenow.c"
+SOURCES="$SOURCES $HERE/engine/i_sound.c $HERE/engine/i_cdmus.c $HERE/platform/doomgeneric_servicenow.c $HERE/platform/sound_servicenow.c"
 
 emcc $SOURCES \
     -I"$HERE/engine" \
+    -I"$HERE/platform/include" \
     -O2 \
     -Wno-everything \
-    -DNORMALUNIX -DLINUX \
+    -DNORMALUNIX -DLINUX -DFEATURE_SOUND \
     -sMODULARIZE=1 \
     -sEXPORT_ES6=1 \
     -sEXPORT_NAME=createDoomEngine \
