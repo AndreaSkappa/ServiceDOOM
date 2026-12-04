@@ -23,6 +23,7 @@
 
 #include "doomdef.h"
 #include "doomstat.h"
+#include "d_loop.h"
 #include "d_player.h"
 #include "info.h"
 #include "p_local.h"
@@ -49,7 +50,22 @@ static int slot_count = 0;
 static int last_levelstarttic = -1;
 static int in_level_start = 0;
 static int level_changed = 0;
-static char message[128];
+
+// HUD messages. The engine has a single message slot: a second message in the
+// same tic, or an item pickup right after a kill, would overwrite ours before
+// it is drawn. So messages are queued and shown one at a time, each for at
+// least SN_MSG_MIN_TICS, and protected like the engine's "game saved" message.
+#define SN_MSG_QUEUE 16
+#define SN_MSG_LEN 64
+#define SN_MSG_MIN_TICS (TICRATE * 3 / 2)
+
+extern boolean message_dontfuckwithme; // hu_stuff.c
+
+static char msg_queue[SN_MSG_QUEUE][SN_MSG_LEN];
+static int msg_head = 0;  // next to show
+static int msg_count = 0;
+static int msg_shown_tic = -SN_MSG_MIN_TICS;
+static char msg_display[SN_MSG_LEN];
 
 // Fallback chains by incident priority (1 = critical). The first type that
 // fits where the original monster stood is used.
@@ -189,6 +205,18 @@ static void remove_respawned(void)
     }
 }
 
+static void show_messages(void)
+{
+    if (msg_count == 0 || gametic - msg_shown_tic < SN_MSG_MIN_TICS)
+        return;
+    memcpy(msg_display, msg_queue[msg_head], SN_MSG_LEN);
+    msg_head = (msg_head + 1) % SN_MSG_QUEUE;
+    msg_count--;
+    players[consoleplayer].message = msg_display;
+    message_dontfuckwithme = true;
+    msg_shown_tic = gametic;
+}
+
 void SN_IncidentsFrame(void)
 {
     // gamestate starts as GS_LEVEL (0) before any level exists, so also
@@ -199,11 +227,15 @@ void SN_IncidentsFrame(void)
     if (levelstarttic != last_levelstarttic)
     {
         last_levelstarttic = levelstarttic;
+        // Messages about the previous level are stale now.
+        msg_count = 0;
+        msg_shown_tic = gametic - SN_MSG_MIN_TICS;
         level_start();
     }
     check_kills();
     if (respawnmonsters)
         remove_respawned();
+    show_messages();
 }
 
 // ---- Called from JS inside Module.snLevelStart ----
@@ -320,11 +352,20 @@ void sn_clear(int i)
     level_changed = 1;
 }
 
-// Shows a line in the HUD message area (copied; the caller frees its string).
+// Queues a line for the HUD message area (copied; the caller frees its string).
+// When the queue is full the oldest message is dropped.
 EMSCRIPTEN_KEEPALIVE
 void sn_message(const char *text)
 {
-    strncpy(message, text, sizeof(message) - 1);
-    message[sizeof(message) - 1] = 0;
-    players[consoleplayer].message = message;
+    int tail;
+
+    if (msg_count == SN_MSG_QUEUE)
+    {
+        msg_head = (msg_head + 1) % SN_MSG_QUEUE;
+        msg_count--;
+    }
+    tail = (msg_head + msg_count) % SN_MSG_QUEUE;
+    strncpy(msg_queue[tail], text, SN_MSG_LEN - 1);
+    msg_queue[tail][SN_MSG_LEN - 1] = 0;
+    msg_count++;
 }

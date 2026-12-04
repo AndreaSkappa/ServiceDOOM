@@ -80,3 +80,7 @@ incident.
    calls `POST /api/x_475313_svcdoom/incidents/{sys_id}/terminate`. The endpoint requires
    the `itil` role, sets the incident to Resolved with close code "Solution provided",
    and only adds a work note when `x_475313_svcdoom.dry_run` is true.
+5. HUD messages ("N INCIDENTS HERE", "INC… TERMINATED") go through a queue in
+   `incidents_servicenow.c`. The engine has a single message slot, so kills in the same
+   frame, or an item pickup right after a kill, would otherwise overwrite them. Each one is
+   shown for at least 1.5 seconds, and is protected like the engine's "game saved" message.
