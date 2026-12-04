@@ -10,6 +10,7 @@
 #include <stdint.h>
 
 #include "doomgeneric.h"
+#include "incidents_servicenow.h"
 
 #define KEYQUEUE_SIZE 64
 
@@ -49,6 +50,7 @@ void DG_Init(void)
 
 void DG_DrawFrame(void)
 {
+    SN_IncidentsFrame();
     EM_ASM({ if (Module.snDrawFrame) Module.snDrawFrame(); });
 }
 

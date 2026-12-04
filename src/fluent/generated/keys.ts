@@ -19,6 +19,46 @@ declare global {
                         id: 'b932121d50474088838af1f650899039'
                         deleted: true
                     }
+                    'dry-run-property': {
+                        table: 'sys_properties'
+                        id: '5cb0fa7c5a6447168ddc5616d99d52c1'
+                    }
+                    'incident-api': {
+                        table: 'sys_ws_definition'
+                        id: 'f1129be75530410e83e579680660e8c5'
+                    }
+                    'incident-api-list': {
+                        table: 'sys_ws_operation'
+                        id: '0bdbb856a05e4143b9c388d48eb888e1'
+                    }
+                    'incident-api-list-acl': {
+                        table: 'sys_security_acl'
+                        id: 'c84641f2765447568329b776520b869d'
+                    }
+                    'incident-api-terminate': {
+                        table: 'sys_ws_operation'
+                        id: '4d10c2586324465d8c673bce2df62403'
+                    }
+                    'incident-api-terminate-acl': {
+                        table: 'sys_security_acl'
+                        id: '94fd5b48f0724f9da217627e08c4fa46'
+                    }
+                    'incident-query-property': {
+                        table: 'sys_properties'
+                        id: '1181a1000977445aab2c0ab851eff6bf'
+                    }
+                    'incident-read-privilege': {
+                        table: 'sys_scope_privilege'
+                        id: 'acb1bb06491d4b598e3fabb588063c41'
+                    }
+                    'incident-write-privilege': {
+                        table: 'sys_scope_privilege'
+                        id: 'bb644a1bc2904948903bf20f17b63b9e'
+                    }
+                    'max-incidents-property': {
+                        table: 'sys_properties'
+                        id: 'd243baef59d64cdca6d34dd974be7192'
+                    }
                     package_json: {
                         table: 'sys_module'
                         id: 'e9777a6d8def4784ac917d30f3e4c35f'
@@ -179,6 +219,10 @@ declare global {
                         id: 'f0f85f11f24f4b81a134c69f161b2202'
                         deleted: true
                     }
+                    'src_server_incident-api_ts': {
+                        table: 'sys_module'
+                        id: 'd870709e85f3434e95b52ae4c4110569'
+                    }
                     src_server_script_ts: {
                         table: 'sys_module'
                         id: '89270652d4e74374ab043667480aabc5'
@@ -294,6 +338,19 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_security_acl_role'
+                        id: '1a73b34670a04120925ade15567a8514'
+                        key: {
+                            sys_security_acl: 'c84641f2765447568329b776520b869d'
+                            sys_user_role: {
+                                id: '5540bd3dbd224c89a78a1e025d6328a8'
+                                key: {
+                                    name: 'x_475313_svcdoom.player'
+                                }
+                            }
+                        }
+                    },
+                    {
                         table: 'sn_glider_source_artifact_m2m'
                         id: '1bc6ac631d0a4e7a8931fccae5a8c2e3'
                         key: {
@@ -329,6 +386,19 @@ declare global {
                                 id: '0916d5bfb671497dacbe6e385fa17859'
                                 key: {
                                     name: 'NULL'
+                                }
+                            }
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: '49a974237bf747129d8d16245bdd9465'
+                        key: {
+                            sys_security_acl: '94fd5b48f0724f9da217627e08c4fa46'
+                            sys_user_role: {
+                                id: 'a84780cfc5dd433d9433da80b457b80b'
+                                key: {
+                                    name: 'itil'
                                 }
                             }
                         }

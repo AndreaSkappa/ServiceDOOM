@@ -6,6 +6,7 @@ This folder holds the DOOM engine used by the `x_475313_svcdoom_play.do` UI page
 |------|--------|---------|
 | `engine/` | [doomgeneric](https://github.com/ozkl/doomgeneric) @ `e257a09`: the id Software DOOM source (1997), via Chocolate Doom. Vendored unmodified, minus the SDL/Allegro/OS platform files | GPL-2.0 (`LICENSE`) |
 | `platform/doomgeneric_servicenow.c` | ServiceDOOM browser platform layer (canvas, keys, timers) | GPL-2.0-or-later |
+| `platform/incidents_servicenow.c` | ServiceDOOM incident enemies: replaces a level's monsters and reports their deaths | GPL-2.0-or-later |
 | `platform/sound_servicenow.c` | ServiceDOOM sound and music modules: hand SFX and music lumps to Web Audio | GPL-2.0-or-later |
 | Game data (`src/fluent/doom/wad/freedoom1/`) | [Freedoom](https://freedoom.github.io) 0.13.0 Phase 1 IWAD | BSD-3-Clause (`FREEDOOM-COPYING.txt`) |
 
@@ -51,3 +52,31 @@ through the Table API and decompresses them with `DecompressionStream`.
    The `AudioContext` is created in the Play click handler because browsers only
    allow audio to start from a user gesture; key presses and clicks on the canvas
    resume it if it was suspended.
+
+## Incident enemies
+
+Each open incident (`active=true^state!=6`, configurable in the
+`x_475313_svcdoom.incident_query` property) becomes a monster. Killing it resolves the
+incident.
+
+1. `src/client/app.tsx` loads the incidents from the app's REST API
+   (`GET /api/x_475313_svcdoom/incidents/open`, `src/fluent/incidents/incident-api.now.ts`)
+   while the WAD downloads.
+2. `platform/incidents_servicenow.c` runs from `DG_DrawFrame`, between game tics, and
+   leaves `engine/` untouched. At each level start (new level, restart after death,
+   loaded game, but never during title-screen demos) it collects the live monsters that
+   count as kills and calls `Module.snLevelStart`.
+3. `src/client/doom/incident-director.ts` answers synchronously through `sn_assign` /
+   `sn_tag` / `sn_clear`. The most critical incidents go to the monsters farthest from
+   the player. Priority picks the monster: P1 Baron, P2 Cacodemon, P3 Imp, P4 Demon,
+   P5 Zombieman. If the bigger one doesn't fit (`P_CheckPosition`), a smaller one is used.
+   Monsters without an incident are removed. Incidents that don't fit, or that are left
+   alive, move on to the next level. Levels with no incident left keep their original
+   monsters. Boss monsters whose deaths open the exit (E1M8 Barons and the like) are
+   never replaced.
+4. Replaced monsters carry bit `0x4000` in `spawnpoint.options`, which savegames keep,
+   so a loaded game finds its incident monsters again. Each frame, a tagged monster whose
+   health drops to 0 is reported once through `Module.snIncidentKilled`, and the director
+   calls `POST /api/x_475313_svcdoom/incidents/{sys_id}/terminate`. The endpoint requires
+   the `itil` role, sets the incident to Resolved with close code "Solution provided",
+   and only adds a work note when `x_475313_svcdoom.dry_run` is true.
