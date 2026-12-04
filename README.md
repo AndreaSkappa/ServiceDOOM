@@ -12,6 +12,9 @@ and plays the free [Freedoom](https://freedoom.github.io) game data, so no comme
 Software files are needed. Everything ships as ordinary app metadata: no external hosting,
 no plugins, no browser extensions.
 
+The monsters are your open incidents. Each one becomes an enemy, and killing it resolves
+the incident (see [Incidents as enemies](#incidents-as-enemies)).
+
 <p align="center">
   <img src="docs/images/screenshots/gameplay.gif" alt="Playing ServiceDOOM in the ServiceDOOM workspace: E1M1, then a firefight in E1M2" width="560">
 </p>
@@ -38,7 +41,58 @@ ServiceDOOM is a fun demo, not a business application. It is useful to:
   a dashboard and application menus defined in TypeScript;
 - show how to ship binary data that the platform cannot store as a file: the game data is
   split into compressed chunks stored in a table and reassembled in the browser;
-- take a break between incidents.
+- take a break between incidents, or clear the queue with a shotgun.
+
+## Incidents as enemies
+
+When you press **Play**, the page loads the open incidents from the instance. At the start
+of every level they replace the level's monsters.
+
+- **Which incidents**: active ones not yet resolved (`active=true^state!=6`), up to 200.
+  The incidents you can't read are left out.
+- **Where**: the most critical incidents take the spots farthest from the player.
+- **Which monster**: it depends on the priority:
+
+  | Priority | Monster |
+  |----------|---------|
+  | 1 - Critical | Baron |
+  | 2 - High | Cacodemon |
+  | 3 - Moderate | Imp |
+  | 4 - Low | Demon |
+  | 5 - Planning | Zombieman |
+
+  A smaller monster is used when the bigger one doesn't fit in the original spot.
+- **Too many incidents**: the ones that don't fit on a level, and the ones you leave alive,
+  move on to the next level. Monsters without an incident are removed.
+- **Levels with no incident left** keep their original monsters.
+- **Bosses**: the monsters whose deaths open the exit (such as the E1M8 Barons) are never
+  replaced.
+- **Killing an enemy** shows `INC… TERMINATED` in the game and sets the incident to
+  **Resolved**. The close code is *Solution provided*, and the close notes say on which
+  level and by whom. A panel under the game shows the score and the last incidents
+  terminated.
+- **Permissions**: resolving an incident requires the `itil` role. Without it you can still
+  play, but the incidents stay open.
+- **Restarts and saved games**: after you die and restart, the level is filled again with
+  the incidents still open. A saved game keeps track of its incident monsters, and the
+  ones resolved after the save don't come back.
+- **Title-screen demos** are never touched.
+
+> [!IMPORTANT]
+> The app installs with `x_475313_svcdoom.dry_run` set to `true`: killing an enemy only adds
+> a work note to the incident. Set it to `false` (**System Properties**) to really resolve
+> incidents. Reinstalling the app resets it to `true`.
+
+The behavior is configured with system properties:
+
+| Property | Default | Purpose |
+|----------|---------|---------|
+| `x_475313_svcdoom.incident_query` | `active=true^state!=6` | Encoded query on `incident` selecting the incidents that become enemies |
+| `x_475313_svcdoom.max_incidents` | `200` | Maximum number of incidents loaded into one game |
+| `x_475313_svcdoom.dry_run` | `true` | If true, killing an enemy only adds a work note instead of resolving the incident |
+
+If the incidents can't be loaded, the game runs with its original monsters and says so under
+the canvas.
 
 ## What gets installed
 
@@ -48,6 +102,9 @@ ServiceDOOM is a fun demo, not a business application. It is useful to:
 | UI page | `x_475313_svcdoom_play.do` | The game itself, full screen. |
 | Workspace | `/x/475313/servicedoom` | Next Experience workspace. It opens on a *Play* page that embeds the game; a *Home* dashboard (`/x/475313/servicedoom/home`) embeds it too. |
 | Application menu | **ServiceDOOM** → *ServiceDOOM Workspace*, *Play* | Navigation entries, visible to the player role: the workspace's Play page and the full-screen UI page. |
+| Scripted REST API | `/api/x_475313_svcdoom/incidents` | `GET /open` lists the incidents that become enemies (player role). `POST /{sys_id}/terminate` resolves one (`itil` role). |
+| System properties | `x_475313_svcdoom.incident_query`, `.max_incidents`, `.dry_run` | Configure the incident enemies (see above). |
+| Cross-scope privileges | `incident` read and write | Let the app's REST API read and resolve incidents. |
 | Table | `x_475313_svcdoom_wad_chunk` | The Freedoom IWAD as 14 gzip+base64 chunks (about 14 MB of text). Readable by players, writable only by admins. |
 
 ## Install on an instance
@@ -93,7 +150,14 @@ The app is installed from source with the ServiceNow SDK.
    `npx now-sdk install --auth <alias>`.
 
 4. On the instance, give the `x_475313_svcdoom.player` role to the users (or a group) who
-   should play. Admins already have access.
+   should play. Admins already have access. Players also need `itil` for their kills to
+   resolve incidents.
+
+   If the instance doesn't grant the app's cross-scope privileges automatically, approve the
+   two on `incident` under **System Applications → Application Cross-Scope Access**.
+
+   To really resolve incidents, set `x_475313_svcdoom.dry_run` to `false` (see
+   [Incidents as enemies](#incidents-as-enemies)).
 
 5. Open **ServiceDOOM → Play** in the application navigator, or go to
    `https://<instance>.service-now.com/x_475313_svcdoom_play.do`, and press **Play**.
