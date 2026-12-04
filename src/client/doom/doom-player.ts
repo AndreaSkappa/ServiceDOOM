@@ -4,6 +4,7 @@
 // @ts-ignore - generated Emscripten module without type declarations
 import createDoomEngine from './doom-engine.js'
 import { DoomAudio } from './doom-audio'
+import { IncidentDirector } from './incident-director'
 
 const KEY = {
     RIGHT: 0xae,
@@ -69,9 +70,11 @@ export interface DoomOptions {
     // allow audio to start from a user gesture.
     audio?: DoomAudio
     onTitle?: (title: string) => void
+    // Turns the level's monsters into open incidents (optional).
+    incidents?: IncidentDirector
 }
 
-export async function startDoom({ canvas, wad, audio, onTitle }: DoomOptions): Promise<() => void> {
+export async function startDoom({ canvas, wad, audio, onTitle, incidents }: DoomOptions): Promise<() => void> {
     const ctx = canvas.getContext('2d')
     if (!ctx) throw new Error('Canvas 2D context not available')
 
@@ -84,6 +87,8 @@ export async function startDoom({ canvas, wad, audio, onTitle }: DoomOptions): P
         printErr: (t: string) => console.warn('[doom]', t),
         snSetTitle: (t: string) => onTitle?.(t),
         snAudio: audio,
+        snLevelStart: (episode: number, map: number, count: number) => incidents?.levelStart(episode, map, count),
+        snIncidentKilled: (handle: number) => incidents?.incidentKilled(handle),
         snDrawFrame: () => {
             if (!image || !pixels) return
             const src = new Uint32Array(engine.HEAPU32.buffer, bufferPtr, pixels.length)
@@ -104,6 +109,7 @@ export async function startDoom({ canvas, wad, audio, onTitle }: DoomOptions): P
     pixels = new Uint32Array(image.data.buffer)
 
     if (audio) audio.memory = () => engine.HEAPU8
+    incidents?.attach(engine)
 
     engine.FS.writeFile('/doom.wad', wad)
     const path = engine.stringToNewUTF8('/doom.wad')

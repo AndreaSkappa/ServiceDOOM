@@ -4,6 +4,9 @@ import { ProgressBar } from '@servicenow/react-components/ProgressBar'
 import { loadWad } from './services/wad'
 import { startDoom } from './doom/doom-player'
 import { DoomAudio } from './doom/doom-audio'
+import { IncidentDirector } from './doom/incident-director'
+import { fetchIncidents } from './services/incidents'
+import { IncidentPanel } from './incident-panel'
 import { bannerUrl } from './assets'
 import './app.css'
 
@@ -21,6 +24,8 @@ export default function App() {
     const [phase, setPhase] = useState<Phase>('idle')
     const [progress, setProgress] = useState(0)
     const [error, setError] = useState('')
+    const [director, setDirector] = useState<IncidentDirector | null>(null)
+    const [incidentError, setIncidentError] = useState('')
 
     useEffect(() => {
         setTitle('ServiceDOOM')
@@ -38,12 +43,24 @@ export default function App() {
             console.warn('[doom] audio unavailable', e)
         }
         try {
+            // Without incidents the game still runs, with the original monsters.
+            const incidentsLoad = fetchIncidents().then(
+                list => new IncidentDirector(list),
+                e => {
+                    console.warn('[doom] incidents unavailable', e)
+                    setIncidentError(e instanceof Error ? e.message : String(e))
+                    return undefined
+                }
+            )
             const wad = await loadWad(WAD_NAME, setProgress)
+            const incidents = await incidentsLoad
+            setDirector(incidents ?? null)
             setPhase('playing')
             stopRef.current = await startDoom({
                 canvas: canvasRef.current!,
                 wad,
                 audio,
+                incidents,
                 onTitle: t => setTitle(`ServiceDOOM - ${t}`),
             })
         } catch (e) {
@@ -71,6 +88,10 @@ export default function App() {
                 </div>
             )}
             {phase === 'error' && <div className="doom-panel">Failed to start: {error}</div>}
+            {phase === 'playing' && director && <IncidentPanel director={director} />}
+            {phase === 'playing' && incidentError && (
+                <div className="doom-hint">Incidents not loaded ({incidentError}): playing with the original monsters</div>
+            )}
             {phase === 'playing' && (
                 <div className="doom-hint">
                     Arrows/WASD move · Ctrl fire · Space/E use · Esc menu · Click the game to focus
