@@ -27,7 +27,8 @@ export const dryRun = Property({
     $id: Now.ID['dry-run-property'],
     name: 'x_475313_svcdoom.dry_run',
     type: 'boolean',
-    value: false,
+    // Safe default: set to false on the instance to really resolve incidents.
+    value: true,
     description: 'If true, killing an enemy only adds a work note instead of resolving the incident',
     roles: { read: [playerRole], write: ['admin'] },
 })
