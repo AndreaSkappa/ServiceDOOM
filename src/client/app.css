@@ -16,9 +16,14 @@ body,
     color: rgb(var(--now-color_text--primary, 255, 255, 255));
 }
 
+/* The canvas takes the height the incident panel and hints leave free, and
+   object-fit keeps the 640x400 image at its own ratio (black bars instead of
+   stretching), whatever size the box ends up with in the flex column. */
 .doom-canvas {
-    width: min(100vw, calc(100vh * 1.6));
-    aspect-ratio: 16 / 10;
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+    object-fit: contain;
     image-rendering: pixelated;
     outline: none;
 }
