@@ -399,6 +399,17 @@ void HU_Erase(void)
 
 }
 
+// ServiceDOOM: shows a message right away and protects it for HU_MSGTIMEOUT,
+// without going through players[].message, which the engine overwrites (an
+// item pickup in the next tic would replace the message before HU_Ticker).
+void HU_ShowProtectedMessage(const char *msg)
+{
+    HUlib_addMessageToSText(&w_message, 0, (char *) msg);
+    message_on = true;
+    message_counter = HU_MSGTIMEOUT;
+    message_nottobefuckedwith = true;
+}
+
 void HU_Ticker(void)
 {
 

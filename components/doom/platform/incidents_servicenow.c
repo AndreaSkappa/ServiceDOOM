@@ -23,6 +23,7 @@
 
 #include "doomdef.h"
 #include "doomstat.h"
+#include "hu_stuff.h"
 #include "d_loop.h"
 #include "d_player.h"
 #include "info.h"
@@ -51,21 +52,20 @@ static int last_levelstarttic = -1;
 static int in_level_start = 0;
 static int level_changed = 0;
 
-// HUD messages. The engine has a single message slot: a second message in the
-// same tic, or an item pickup right after a kill, would overwrite ours before
-// it is drawn. So messages are queued and shown one at a time, each for at
-// least SN_MSG_MIN_TICS, and protected like the engine's "game saved" message.
+// HUD messages. The engine has a single message line: a second message in the
+// same tic would replace ours before it is read. So messages are queued and
+// shown one at a time, each for at least SN_MSG_MIN_TICS. They are written
+// straight into the HUD widget (HU_ShowProtectedMessage) rather than through
+// players[].message, which an item pickup in the next tic would overwrite
+// before HU_Ticker shows it. Once shown, engine messages can't replace them.
 #define SN_MSG_QUEUE 16
 #define SN_MSG_LEN 64
 #define SN_MSG_MIN_TICS (TICRATE * 3 / 2)
-
-extern boolean message_dontfuckwithme; // hu_stuff.c
 
 static char msg_queue[SN_MSG_QUEUE][SN_MSG_LEN];
 static int msg_head = 0;  // next to show
 static int msg_count = 0;
 static int msg_shown_tic = -SN_MSG_MIN_TICS;
-static char msg_display[SN_MSG_LEN];
 
 // Fallback chains by incident priority (1 = critical). The first type that
 // fits where the original monster stood is used.
@@ -209,11 +209,9 @@ static void show_messages(void)
 {
     if (msg_count == 0 || gametic - msg_shown_tic < SN_MSG_MIN_TICS)
         return;
-    memcpy(msg_display, msg_queue[msg_head], SN_MSG_LEN);
+    HU_ShowProtectedMessage(msg_queue[msg_head]);
     msg_head = (msg_head + 1) % SN_MSG_QUEUE;
     msg_count--;
-    players[consoleplayer].message = msg_display;
-    message_dontfuckwithme = true;
     msg_shown_tic = gametic;
 }
 
