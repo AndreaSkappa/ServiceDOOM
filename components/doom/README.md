@@ -82,5 +82,7 @@ incident.
    and only adds a work note when `x_475313_svcdoom.dry_run` is true.
 5. HUD messages ("N INCIDENTS HERE", "INC… TERMINATED") go through a queue in
    `incidents_servicenow.c`. The engine has a single message slot, so kills in the same
-   frame, or an item pickup right after a kill, would otherwise overwrite them. Each one is
-   shown for at least 1.5 seconds, and is protected like the engine's "game saved" message.
+   frame would otherwise overwrite them. Each one is shown for at least 1.5 seconds. They are
+   written straight into the HUD widget (`HU_ShowProtectedMessage`, added to `hu_stuff.c`)
+   instead of `players[].message`, which an item pickup in the next tic would overwrite
+   before the HUD shows it; once shown, engine messages can't replace them.
