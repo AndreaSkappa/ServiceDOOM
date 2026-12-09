@@ -64,6 +64,8 @@ of every level they replace the level's monsters.
   A smaller monster is used when the bigger one doesn't fit in the original spot.
 - **Too many incidents**: the ones that don't fit on a level, and the ones you leave alive,
   move on to the next level. Monsters without an incident are removed.
+- **On the HUD**: at the start of a level the game shows `N INCIDENTS HERE`, followed by
+  `, M MORE AHEAD` when some are carried over to the next levels.
 - **Levels with no incident left** keep their original monsters.
 - **Bosses**: the monsters whose deaths open the exit (such as the E1M8 Barons) are never
   replaced.
